@@ -443,9 +443,21 @@ class LCAProjectFileModel (pydantic.BaseModel, validate_assignment = True):
 	def generate_content_texts (self,
 		content_type: typing.Literal['stream', 'video'],
 	) -> None:
-		decklists = self.__generate_decklists_text(content_type)
+		substitutions = self.get_text_template_substitutions(content_type)
+		getattr(self, content_type).full_title = LCATextTemplate(
+			getattr(Settings().series_from_id(self.series_id), content_type).title_template,
+			getattr(LCATextTemplate.VariableGroup, content_type.upper()),
+		).substitute(substitutions)
+		getattr(self, content_type).full_description = LCATextTemplate(
+			getattr(Settings().series_from_id(self.series_id), content_type).description_template,
+			getattr(LCATextTemplate.VariableGroup, content_type.upper()),
+		).substitute(substitutions)
+
+	def get_text_template_substitutions (self,
+		content_type: typing.Literal['stream', 'video'],
+	) -> dict:
 		substitutions = {
-			'decklists': decklists,
+			'decklists': self.__generate_decklists_text(content_type),
 			'description_hook': getattr(self, content_type).description_hook,
 			'entry_number': self.entry_number,
 			'mtg_format': self.mtg_format,
@@ -462,16 +474,11 @@ class LCAProjectFileModel (pydantic.BaseModel, validate_assignment = True):
 			}
 		if content_type == 'video':
 			substitutions |= {
+				'private_upload_id': self.video.remote_ids.youtube.private,
 				'timestamps': self.video.timestamps,
+				'unlisted_upload_id': self.video.remote_ids.youtube.unlisted,
 			}
-		getattr(self, content_type).full_title = LCATextTemplate(
-			getattr(Settings().series_from_id(self.series_id), content_type).title_template,
-			getattr(LCATextTemplate.VariableGroup, content_type.upper()),
-		).substitute(substitutions)
-		getattr(self, content_type).full_description = LCATextTemplate(
-			getattr(Settings().series_from_id(self.series_id), content_type).description_template,
-			getattr(LCATextTemplate.VariableGroup, content_type.upper()),
-		).substitute(substitutions)
+		return substitutions
 
 	def __generate_decklists_text (self,
 		key: typing.Literal['stream', 'video'],

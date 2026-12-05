@@ -44,5 +44,5 @@ class LCASTwitchUpdateStreamScheduleTaskThread (LCATaskThread):
 					duration = Settings().series_from_id(project.series_id).stream_duration,
 				)
 			with project:
-				project.remote_ids.twitch = broadcast_id
+				project.stream.remote_ids.twitch = broadcast_id
 

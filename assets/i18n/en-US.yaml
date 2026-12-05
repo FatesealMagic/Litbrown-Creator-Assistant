@@ -170,12 +170,16 @@ LCATextTemplate:
         "The entry number for this piece of content within its content series. (For example: League #72)"
       mtg_format:
         "The name of the Magic format the stream is played in. (For example: Modern, Legacy, Standard, etc.)"
+      private_upload_id:
+        "The YouTube ID for the video's private upload, if the video has been fully rendered and uploaded."
       series_name:
         The name of this content piece's content series.
       timestamps:
         Formatted timestamps automatically generated for this content piece. Additional formatting options for this variable are located under the content series's Formatting tab.
       title_hook:
         A short custom text blurb, usually put at the beginning of the title, to catch the viewer's attention and explain the individual content piece.
+      unlisted_upload_id:
+        "The YouTube ID for the video's unlisted upload, if the video has been fully rendered and uploaded."
       variant_description:
         The variant description for the content piece, as set in the variant's Description field.
       variant_name:
@@ -442,6 +446,14 @@ LCACSettingsOrganizationSeriesWidget:
           autoeditor_margin: "<html>Margin for Auto-Editor:<br><i>Dead air kept around talking segments, so one sentence doesn't immediately flow into the next</i></html>"
           autoeditor_margin_prefix: ""
           autoeditor_margin_suffix: " seconds"
+        promoting:
+          tab_title: Promoting
+          tabs:
+            discord:
+              tab_title: Discord
+              channel_name: "Share published video to this Discord text/forum channel:"
+              post_title: "Post title (if sharing to forum channel):"
+              post_body: "Message body:"
       membership:
         public: "= Public ="
         and_up: "& Up"
@@ -766,6 +778,8 @@ LCARMainWindow:
         title: Publish (Private)
       youtube_publish_unlisted:
         title: Publish (Unlisted)
+      discord_promote:
+        title: Share to Server
 
 LCARSegmentPreparerWidget:
   autoeditor_task: Auto-Edit

@@ -119,10 +119,11 @@ class LCACSettingsOrganizationSeriesWidget (LCATabbedDataViewPanelWidget):
 				if content_widget := QWidget():
 					content_layout = QVBoxLayout(content_widget)
 					if content_tabwidget := QTabWidget():
-						for content_tab_name in (
-							('metadata', 'publishing', 'rendering') if content_type in ('video', 'clip')
-							else ('metadata', 'publishing')
-						):
+						for content_tab_name in {
+							'stream': ('metadata', 'publishing'),
+							'video':  ('metadata', 'publishing', 'rendering', 'promoting'),
+							'clip':   ('metadata', 'publishing', 'rendering'),
+						}[content_type]:
 							content_tabwidget.addTab(
 								getattr(self, f'__build_content_{content_tab_name}_tab')(content_type),
 								I18n(self).tabs.output.tabs[content_tab_name].tab_title
@@ -222,6 +223,49 @@ class LCACSettingsOrganizationSeriesWidget (LCATabbedDataViewPanelWidget):
 			self._mapper.addMapping(autoeditor_margin, self.model.get_column_index(f'{content_type}.autoeditor_margin'))
 		layout.addWidget(autoeditor_margin)
 		layout.addStretch()
+		return widget
+
+	def __build_content_promoting_tab (self, content_type: str) -> QWidget:
+		widget = QWidget()
+		layout = QVBoxLayout(widget)
+		tab_widget = QTabWidget()
+		if discord_widget := QWidget():
+			discord_layout = QVBoxLayout(discord_widget)
+			discord_layout.addWidget(LCALabel(I18n(self).tabs.output.tabs.promoting.tabs.discord.channel_name))
+			if discord_channel_name := QLineEdit():
+				self._mapper.addMapping(discord_channel_name, self.model.get_column_index(f'{content_type}.discord_channel_name'))
+			discord_layout.addWidget(discord_channel_name)
+			discord_layout.addSpacing(discord_layout.spacing())
+			discord_layout.addWidget(LCALabel(I18n(self).tabs.output.tabs.promoting.tabs.discord.post_title))
+			if discord_post_title_widget := QWidget():
+				discord_post_title_layout = QHBoxLayout(discord_post_title_widget)
+				discord_post_title_layout.setContentsMargins(0, 0, 0, 0)
+				if discord_post_title := QLineEdit():
+					self._mapper.addMapping(discord_post_title, self.model.get_column_index(f'{content_type}.discord_post_title'))
+				discord_post_title_layout.addWidget(discord_post_title)
+				discord_post_title_layout.addWidget( LCACFormatHelperWidget(
+					getattr(LCATextTemplate.VariableGroup, content_type.upper()),
+					discord_post_title,
+					Qt.Orientation.Horizontal,
+				) )
+			discord_layout.addWidget(discord_post_title_widget)
+			discord_layout.addSpacing(discord_layout.spacing())
+			discord_layout.addWidget(LCALabel(I18n(self).tabs.output.tabs.promoting.tabs.discord.post_body))
+			if discord_post_body := QPlainTextEdit():
+				self._mapper.addMapping(discord_post_body, self.model.get_column_index(f'{content_type}.discord_post_body'))
+			discord_layout.addWidget(discord_post_body)
+			discord_layout.addWidget( LCACFormatHelperWidget(
+				getattr(LCATextTemplate.VariableGroup, content_type.upper()),
+				discord_post_body,
+				Qt.Orientation.Horizontal,
+			) )
+			discord_layout.addStretch()
+		tab_widget.addTab(
+			discord_widget,
+			Assets.QIcon('external/icons/discord.png'),
+			I18n(self).tabs.output.tabs.promoting.tabs.discord.tab_title,
+		)
+		layout.addWidget(tab_widget)
 		return widget
 
 	def __build_formatting_tab (self) -> QWidget:

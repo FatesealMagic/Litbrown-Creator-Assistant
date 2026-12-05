@@ -102,6 +102,9 @@ class _SettingsModel (pydantic.BaseModel, validate_assignment = True):
 			autoeditor_margin: float = 0.25
 			timestamp_template: str = '${timestamp} ${chapter_name}'
 			timestamp_separator: str = '\n'
+			discord_channel_name: str = ''
+			discord_post_title: str = ''
+			discord_post_body: str = ''
 		video: VideoOutputTypeModel = VideoOutputTypeModel(
 			decklist_template = '''
 				${decklist_name}

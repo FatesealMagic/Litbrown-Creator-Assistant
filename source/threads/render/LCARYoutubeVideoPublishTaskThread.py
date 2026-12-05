@@ -51,11 +51,12 @@ class LCARYoutubeVideoPublishTaskThread (LCATaskThread):
 				except StopIteration as e:
 					yt_video_id = e.value
 					break
-			for _ in yt.set_thumbnail(
-				video_id = yt_video_id,
-				thumbnail_path = project.video.thumbnail.resolve(),
-			):
-				pass
+			if project.video.thumbnail:
+				for _ in yt.set_thumbnail(
+					video_id = yt_video_id,
+					thumbnail_path = project.video.thumbnail.resolve(),
+				):
+					pass
 			if privacy == 'private':
 				series_playlists = Settings().series_from_id(project.series_id).video.add_to_playlists
 				variant_playlists = []

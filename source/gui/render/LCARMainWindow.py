@@ -48,6 +48,7 @@ from ...integrations.autoeditor.LCAAutoeditorIntegration import LCAAutoeditorInt
 from ...integrations.youtube.LCAYoutubeIntegration import LCAYoutubeIntegration
 from ...models.LCAProjectFileModel import LCAProjectFileModel
 from ...threads.LCAWorkerThread import LCAWorkerThread
+from ...threads.render.LCARDiscordPromoteTaskThread import LCARDiscordPromoteTaskThread
 from ...threads.render.LCARFinalRenderWorkerObject import LCARFinalRenderWorkerObject
 from ...threads.render.LCARFootagePreparerTaskThread import LCARFootagePreparerTaskThread
 from ...threads.render.LCARYoutubeVideoPublishTaskThread import LCARYoutubeVideoPublishTaskThread
@@ -335,10 +336,25 @@ class LCARMainWindow (LCAMainWindow):
 							)
 						youtube_layout.addWidget(youtube_publish_unlisted)
 				publish_layout.addWidget(youtube_widget)
+				publish_layout.addWidget(LCASeparator.horizontal())
+				if discord_widget := QWidget():
+					discord_layout = QVBoxLayout(discord_widget)
+					discord_layout.setSpacing(discord_layout.spacing() * 2)
+					discord_layout.addWidget(LCAConnectionLabelWidget('discord'))
+					if discord_promote := LCATaskTrackerWidget(
+						label = I18n(self).tabs.publish.discord_promote.title,
+						thread_factory = lambda : LCARDiscordPromoteTaskThread(project = self.__project),
+					):
+						self.__discord_promote = discord_promote
+						discord_promote.error.connect( lambda e : self.__evt_publish_error(e, 'discord_promote') )
+						discord_promote.result.connect( lambda r : self.__evt_publish_result(r, 'discord_promote') )
+					discord_layout.addWidget(discord_promote)
+				publish_layout.addWidget(discord_widget)
 				publish_layout.addStretch()
 			publish_scrollarea.setWidget(publish_widget)
 		layout.addWidget(publish_scrollarea)
 		if publish_btn := QPushButton(' ' + I18n(self).tabs.publish.publish):
+			self.__publish_btn = publish_btn
 			publish_btn.setProperty('css_class', 'big')
 			publish_btn.setIcon(Assets.QIcon('icons/advance.png'))
 			publish_btn.clicked.connect(self.__evt_start_publish)
@@ -346,6 +362,7 @@ class LCARMainWindow (LCAMainWindow):
 		return widget
 
 	def __evt_start_publish (self) -> None:
+		self.__publish_btn.hide()
 		self.__youtube_publish_private.execute()
 		if self.__youtube_publish_unlisted:
 			self.__youtube_publish_unlisted.execute()
@@ -360,5 +377,11 @@ class LCARMainWindow (LCAMainWindow):
 		result: object,
 		key: str,
 	) -> None:
-		logger.info(key)
+		if key == 'youtube_publish_private':
+			if self.__youtube_publish_unlisted:
+				self.__youtube_publish_unlisted.execute()
+			else:
+				self.__discord_promote.execute()
+		if key == 'youtube_publish_unlisted':
+			self.__discord_promote.execute()
 

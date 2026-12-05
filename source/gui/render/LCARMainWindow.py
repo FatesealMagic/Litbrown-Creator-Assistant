@@ -364,8 +364,6 @@ class LCARMainWindow (LCAMainWindow):
 	def __evt_start_publish (self) -> None:
 		self.__publish_btn.hide()
 		self.__youtube_publish_private.execute()
-		if self.__youtube_publish_unlisted:
-			self.__youtube_publish_unlisted.execute()
 
 	def __evt_publish_error (self,
 		e: Exception,

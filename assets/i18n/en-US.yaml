@@ -371,6 +371,7 @@ LCACSettingsLCAWidget:
       project_location: "Location of LCA project files:"
       www_location: "<html>Directory to serve locally (OBS browser source, thumbnail creator, etc.):<br>Requires a FULL RESTART to take effect!</html>"
       color_slider: "<html>Accent Hue: <br>Will force a slow repaint of all LCA windows when used</html>"
+      time_display: "Time display format:"
     schedule:
       title: Schedule
       group_rendering: Render
@@ -378,6 +379,10 @@ LCACSettingsLCAWidget:
       lbl_functocall: "<html>Name of render function to call upon document ready:<br>Don't change unless you know what you're doing!</html>"
       lbl_outputfile: "Location of rendered schedule image:"
       group_connection: Publish
+      tabs:
+        discord:
+          tab_title: Discord
+          publish: "Publish schedule to text/forum channel:"
     multicast:
       title: Multicast
       hotkeys:
@@ -597,6 +602,10 @@ LCASMainWindow:
       twitch_updatestreamschedule: Update Stream Schedule
 
 LCASPublishManagerWidget:
+  discord:
+    promote:
+      title: Share Schedule
+      error_unknown: Encountered an unknown error while attempting to share schedule to Discord. If this error persists, please contact me.
   patreon:
     createlives:
       title: Schedule Lives

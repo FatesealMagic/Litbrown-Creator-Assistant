@@ -26,15 +26,17 @@ from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
 
-from ....Config import *
-from ....I18n import *
-from ....Settings import *
-from ....Util import *
+from ....Assets import Assets
+from ....Config import Config
+from ....I18n import I18n
+from ....Settings import Settings
+from ....Util import Util
 
-from ...LCALabel import *
-from ...LCASeparator import *
-from ...LCAWidget import *
-from ...LCAFilePickerWidget import *
+from ...LCAComboBox import LCAComboBox
+from ...LCAFilePickerWidget import LCAFilePickerWidget
+from ...LCALabel import LCALabel
+from ...LCASeparator import LCASeparator
+from ...LCAWidget import LCAWidget
 
 class LCACSettingsLCAWidget (LCAWidget):
 	
@@ -71,14 +73,13 @@ class LCACSettingsLCAWidget (LCAWidget):
 			Settings().bind(color_slider, 'tools.general.accent_hue')
 		layout.addWidget(color_slider)
 		layout.addWidget(LCASeparator.horizontal())
-		'''if timedisplay_cbo := LCAComboBox():
+		layout.addWidget(LCALabel(I18n(self).tabs.general.time_display))
+		if timedisplay_cbo := LCAComboBox():
 			for text, val in (('9:23 AM', 'h:mm AP'), ('09:23', 'hh:mm')):
 				timedisplay_cbo.addItem(text, val)
 			timedisplay_cbo.setCurrentIndex(timedisplay_cbo.findData(Settings().tools.general.time_display_format))
-			Settings().signals().changed.connect(lambda : 
-		layout.addRow(
-			'asdf'
-		)'''
+			Settings().bind(timedisplay_cbo, 'tools.general.time_display_format')
+		layout.addWidget(timedisplay_cbo)
 		layout.addStretch()
 		return widget
 
@@ -104,6 +105,21 @@ class LCACSettingsLCAWidget (LCAWidget):
 		):
 			Settings().bind(outputfile_location, 'tools.schedule.output_file')
 		layout.addWidget(outputfile_location)
+		layout.addSpacing(layout.spacing())
+		if tab_widget := QTabWidget():
+			if discord_widget := QWidget():
+				discord_layout = QVBoxLayout(discord_widget)
+				discord_layout.addWidget(LCALabel(I18n(self).tabs.schedule.tabs.discord.publish))
+				if discord_channel := QLineEdit():
+					Settings().bind(discord_channel, 'tools.schedule.discord_channel_name')
+				discord_layout.addWidget(discord_channel)
+				discord_layout.addStretch()
+			tab_widget.addTab(
+				discord_widget,
+				Assets.QIcon('external/icons/discord.png'),
+				I18n(self).tabs.schedule.tabs.discord.tab_title,
+			)
+		layout.addWidget(tab_widget)
 		layout.addStretch()
 		return widget
 

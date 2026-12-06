@@ -28,23 +28,24 @@ from PySide6.QtCore import *
 from PySide6.QtGui import *
 from PySide6.QtWidgets import *
 
-from ...Config import *
-from ...I18n import *
-from ...Assets import *
-from ...Util import *
+from ...Assets import Assets
+from ...Config import Config
+from ...I18n import I18n
+from ...Util import Util
 
-from ..LCAConnectionLabelWidget import *
-from ..LCAPopupMessage import *
-from ..LCASeparator import *
-from ..LCATaskTrackerWidget import *
-from ..LCAWidget import *
+from ..LCAConnectionLabelWidget import LCAConnectionLabelWidget
+from ..LCAPopupMessage import LCAPopupMessage
+from ..LCASeparator import LCASeparator
+from ..LCATaskTrackerWidget import LCATaskTrackerWidget
+from ..LCAWidget import LCAWidget
 from ...integrations.LCAIntegrationErrors import *
-from ...integrations.patreon.LCAPatreonIntegration import *
-from ...integrations.twitch.LCATwitchIntegration import *
-from ...integrations.youtube.LCAYoutubeIntegration import *
-from ...threads.schedule.LCASPatreonCreateLivesTaskThread import *
-from ...threads.schedule.LCASYoutubeBroadcastPublishTaskThread import *
-from ...threads.schedule.LCASTwitchUpdateStreamScheduleTaskThread import *
+from ...integrations.patreon.LCAPatreonIntegration import LCAPatreonIntegration
+from ...integrations.twitch.LCATwitchIntegration import LCATwitchIntegration
+from ...integrations.youtube.LCAYoutubeIntegration import LCAYoutubeIntegration
+from ...threads.schedule.LCASDiscordPromoteTaskThread import LCASDiscordPromoteTaskThread
+from ...threads.schedule.LCASPatreonCreateLivesTaskThread import LCASPatreonCreateLivesTaskThread
+from ...threads.schedule.LCASYoutubeBroadcastPublishTaskThread import LCASYoutubeBroadcastPublishTaskThread
+from ...threads.schedule.LCASTwitchUpdateStreamScheduleTaskThread import LCASTwitchUpdateStreamScheduleTaskThread
 
 class LCASPublishManagerWidget (LCAWidget):
 	
@@ -106,6 +107,19 @@ class LCASPublishManagerWidget (LCAWidget):
 						self.__task_widgets.append(patreon_createlives_widget)
 					patreonmgr_layout.addWidget(patreon_createlives_widget)
 				publishmgr_layout.addWidget(patreonmgr_widget)
+				publishmgr_layout.addWidget(LCASeparator.horizontal())
+				if discordmgr_widget := QWidget():
+					discordmgr_layout = QVBoxLayout(discordmgr_widget)
+					discordmgr_layout.setSpacing(discordmgr_layout.spacing() * 2)
+					discordmgr_layout.addWidget(LCAConnectionLabelWidget('discord'))
+					if discord_promote_widget := LCATaskTrackerWidget(
+						label = I18n(self).discord.promote.title,
+						thread_factory = lambda : LCASDiscordPromoteTaskThread( ** self.__publish_thread_params_factory() ),
+					):
+						discord_promote_widget.error.connect(self.__evt_error_discord_promote)
+						self.__task_widgets.append(discord_promote_widget)
+					discordmgr_layout.addWidget(discord_promote_widget)
+				publishmgr_layout.addWidget(discordmgr_widget)
 				publishmgr_layout.addStretch()
 			publish_scrollarea.setWidget(publishmgr_widget)
 		layout.addWidget(publish_scrollarea)
@@ -123,6 +137,10 @@ class LCASPublishManagerWidget (LCAWidget):
 			case LCAIntegrationDeficientRemoteError:
 				error_key = 'error_liveapi_not_working'
 		LCAPopupMessage.error(getattr(I18n(self).patreon.createlives, error_key))
+
+	def __evt_error_discord_promote (self, e: Exception) -> None:
+		error_key = 'error_unknown'
+		LCAPopupMessage.error(getattr(I18n(self).discord.promote, error_key))
 
 	def do_publish (self) -> None:
 		for task in self.__task_widgets:

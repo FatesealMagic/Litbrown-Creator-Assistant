@@ -274,6 +274,7 @@ class _SettingsModel (pydantic.BaseModel, validate_assignment = True):
 			output_file: str = 'schedule.png'
 			render_file: str = 'schedule.html'
 			render_function: str = 'process_data'
+			discord_channel_name: str = ''
 		schedule: ToolsScheduleModel = ToolsScheduleModel()
 
 		class ToolsMulticastModel (pydantic.BaseModel, validate_assignment = True):

@@ -38,7 +38,6 @@ class LCARDiscordPromoteTaskThread (LCATaskThread):
 	) -> None:
 
 		class DiscordBot (discord.Client):
-
 			async def on_ready (self) -> None:
 				if len(self.guilds) != 1:
 					logger.warning(f'Discord bot enabled on {len(self.guilds)} servers (needs exactly one)')
@@ -59,7 +58,7 @@ class LCARDiscordPromoteTaskThread (LCATaskThread):
 				if title:
 					await channel.create_thread( name = title, content = body )
 				else:
-					await channel.send(body)
+					await channel.send( content = body )
 				await self.close()
 
 		intents = discord.Intents.default()

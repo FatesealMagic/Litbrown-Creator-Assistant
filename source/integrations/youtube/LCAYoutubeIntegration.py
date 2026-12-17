@@ -219,7 +219,7 @@ class LCAYoutubeIntegration (LCAIntegration):
 		public: bool,
 	) -> str:
 		return self.__execute_request( lambda : self.yt().liveBroadcasts().insert(
-			part = 'snippet,status',
+			part = 'snippet,status,contentDetails',
 			body = {
 				'snippet': {
 					'title': title,
@@ -228,7 +228,10 @@ class LCAYoutubeIntegration (LCAIntegration):
 				},
 				'status': {
 					'privacyStatus': 'public' if public else 'unlisted',
-					'selfDeclaredMadeForKids': False, # TODO is there really any situation where this would be True ???
+					'selfDeclaredMadeForKids': False,
+				},
+				'contentDetails': {
+					'latencyPreference': 'ultraLow',
 				},
 			}
 		) )['id']

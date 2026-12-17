@@ -92,7 +92,7 @@ class LCARFinalRenderWorkerObject (LCAWorkerObject):
 	@Slot()
 	def slot_construct (self) -> None:
 		self.__wait_for_state_initialization()
-		with LCAObsIntegration('video') as obs:
+		with LCAObsIntegration('video') as obs, LCAShotcutIntegration():
 			self.__obs = obs
 			try:
 				self.__obs.evt_client.callback.register(self.on_vendor_event)

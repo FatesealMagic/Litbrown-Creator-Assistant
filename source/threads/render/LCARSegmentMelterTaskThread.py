@@ -27,7 +27,7 @@ from loguru import logger
 
 from ...Config import Config
 
-from ..LCATaskThread import *
+from ..LCATaskThread import LCATaskThread
 from ...models.LCAProjectFileModel import LCAProjectFileModel
 from ...models.LCAProjectStateModel import LCAProjectStateModel
 from ...integrations.shotcut.LCAShotcutIntegration import LCAShotcutIntegration
@@ -39,24 +39,26 @@ class LCARSegmentMelterTaskThread (LCATaskThread):
 		segment_slug: str,
 	) -> None:
 		with LCAShotcutIntegration():
-			pass
-		melter = subprocess.Popen(
-			[
-				str(pathlib.Path(Config().integrations.local.shotcut.melt_executable_location).resolve()),
-				str(project.path_shotcut(segment_slug = segment_slug).resolve()),
-				'vcodec=libx264',
-				'threads=8',
-				'real_time=-8',
-				'-progress',
-				'-consumer',
-				'avformat:' + str(project.path_rendered(segment_slug = segment_slug).resolve()),
-			],
-			bufsize = 1,
-			stdout = subprocess.PIPE,
-			stderr = subprocess.STDOUT,
-			text = True,
-		)
-		for line in melter.stdout:
-			self.progress.emit( int(line.strip().split(':')[-1].strip()) / 100.0 )
-		melter.wait()
+			melter = subprocess.Popen(
+				[
+					str(pathlib.Path(Config().integrations.local.shotcut.melt_executable_location).resolve()),
+					str(project.path_shotcut(segment_slug = segment_slug).resolve()),
+					'vcodec=libx264',
+					'threads=8',
+					'real_time=-8',
+					'-progress',
+					'-consumer',
+					'avformat:' + str(project.path_rendered(segment_slug = segment_slug).resolve()),
+				],
+				bufsize = 1,
+				stdout = subprocess.PIPE,
+				stderr = subprocess.STDOUT,
+				text = True,
+			)
+			for line in melter.stdout:
+				try:
+					self.progress.emit( int(line.strip().split(':')[-1].strip()) / 100.0 )
+				except IndexError:
+					continue
+			melter.wait()
 

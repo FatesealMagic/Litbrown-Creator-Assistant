@@ -220,6 +220,8 @@ class LCAMMainWindow (LCAMainWindow):
 						self.__startstop_btn = startstop_btn
 						startstop_btn.setStyleSheet('padding: 0.75em;')
 						startstop_btn.setEnabled(False)
+						startstop_btn.setCheckable(True)
+						startstop_btn.setChecked(False)
 						startstop_btn.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Expanding)
 						startstop_btn.clicked.connect(self.__evt_startstop_clicked)
 					controls_layout.addWidget(startstop_btn)
@@ -367,6 +369,7 @@ class LCAMMainWindow (LCAMainWindow):
 	def __slot_obs_on_scene_changed (self, scene_name: str) -> None:
 		self.setEnabled(True)
 		self.__rebuild_segment_cbo()
+		self.__startstop_btn.setChecked(LCAProjectState().model.behaviors.obs_recording)
 		self.__startstop_btn.setText(
 			I18n(self).buttons.stop
 			if LCAProjectState().model.behaviors.obs_recording
@@ -378,6 +381,7 @@ class LCAMMainWindow (LCAMainWindow):
 	def __slot_obs_on_active_toggled (self, active: bool) -> None:
 		self.setEnabled(True)
 		self.__rebuild_segment_cbo()
+		self.__startstop_btn.setChecked(LCAProjectState().model.behaviors.obs_recording)
 		self.__startstop_btn.setText(
 			I18n(self).buttons.stop
 			if LCAProjectState().model.behaviors.obs_recording
